@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SeeFood - O Shazam da Comida</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+            background-color: #f4f4f4;
+            transition: background-color 0.3s;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+        #preview {
+            max-width: 300px;
+            max-height: 300px;
+            margin-top: 20px;
+            border-radius: 8px;
+            display: none;
+        }
+        .btn {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            cursor: pointer;
+            border-radius: 5px;
+            font-size: 16px;
+            margin-top: 15px;
+        }
+        .btn:hover { background: #0056b3; }
+        #resultado {
+            font-size: 24px;
+            font-weight: bold;
+            margin-top: 20px;
+            color: white;
+            padding: 15px;
+            border-radius: 8px;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container" id="main-box">
+        <h1>Not Hotdog 🌭</h1>
+        <p>Selecione uma imagem para o classificador SVM analisar.</p>
+        
+        <input type="file" id="imageInput" accept="image/*">
+        <br>
+        <img id="preview" alt="Preview da Imagem">
+        <br>
+        <button class="btn" onclick="analisarImagem()">Analisar Imagem</button>
+    </div>
+
+    <div id="resultado"></div>
+
+    <script>
+        // Mostra o preview da imagem selecionada
+        document.getElementById('imageInput').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const img = document.getElementById('preview');
+                    img.src = e.target.result;
+                    img.style.display = 'block';
+                }
+                reader.readAsDataURL(file);
+            }
+        });
+
+        // Envia a imagem para o FastAPI
+        async function analisarImagem() {
+            const input = document.getElementById('imageInput');
+            if (input.files.length === 0) {
+                alert('Selecione uma imagem primeiro!');
+                return;
+            }
+
+            const formData = new FormData();
+            formData.append('file', input.files[0]);
+
+            try {
+                // Chama a rota /analisar do seu FastAPI
+                const response = await fetch('/analisar', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const data = await response.json();
+                const divResultado = document.getElementById('resultado');
+                
+                divResultado.style.display = 'block';
+
+                // Lógica de alteração visual (Estilo Silicon Valley)
+                if (data.is_hotdog) {
+                    document.body.style.backgroundColor = '#28a745'; // Verde
+                    divResultado.innerText = '✅ HOTDOG!';
+                } else {
+                    document.body.style.backgroundColor = '#dc3545'; // Vermelho
+                    divResultado.innerText = '❌ NOT HOTDOG!';
+                }
+            } catch (error) {
+                console.error('Erro ao analisar a imagem:', error);
+                alert('Erro na comunicação com o servidor.');
+            }
+        }
+    </script>
+</body>
+</html>
