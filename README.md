@@ -5,6 +5,32 @@
 
 ---
 
+## 📋 Sumário
+
+- [🎬 Inspiração](#-inspiração)
+- [🏗️ Estrutura do Projeto](#️-estrutura-do-projeto)
+- [🔄 Fluxo do Projeto](#-fluxo-do-projeto)
+- [🔬 Técnicas de PDI Utilizadas](#-técnicas-de-pdi-utilizadas)
+  - [1. Redimensionamento](#1--redimensionamento-cvresize)
+  - [2. Histograma de Cor HSV](#2--histograma-de-cor-no-espaço-hsv)
+  - [3. HOG — Histogram of Oriented Gradients](#3--hog--histogram-of-oriented-gradients)
+  - [4. Concatenação do Vetor Final](#4--concatenação-do-vetor-final)
+- [🤖 O Classificador — SVM](#-o-classificador--svm-com-kernel-rbf)
+- [📊 Avaliação do Modelo](#-avaliação-do-modelo)
+- [🚀 Como Rodar o Projeto](#-como-rodar-o-projeto)
+  - [Pré-requisitos](#pré-requisitos)
+  - [1. Clone o repositório](#1-clone-o-repositório)
+  - [2. Crie o ambiente virtual](#2-crie-e-ative-um-ambiente-virtual-recomendado)
+  - [3. Instale as dependências](#3-instale-as-dependências)
+  - [4. Configure a API Key do Kaggle](#4-configure-a-api-key-do-kaggle)
+  - [5. Treine o modelo](#5-treine-o-modelo)
+  - [6. Avalie o modelo](#6-opcional-avalie-o-modelo)
+  - [7. Rode a API](#7-rode-a-api-com-fastapi)
+- [📁 Scripts](#-scripts)
+- [🧰 Tecnologias](#-tecnologias)
+
+---
+
 ## 🎬 Inspiração
 
 Este projeto é uma homenagem direta ao famoso episódio da série **Silicon Valley** (HBO), onde o personagem **Jian-Yang** apresenta seu revolucionário app de inteligência artificial durante uma conferência de tecnologia.
