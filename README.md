@@ -44,7 +44,7 @@ Este repositório recria essa ideia usando técnicas reais de **Processamento Di
 ## 🏗️ Estrutura do Projeto
 
 ```
-HOTDOG-DETECTOR/
+Hotdog-Detector/
 │
 ├── main.py                    # Ponto de entrada da API FastAPI
 ├── train_model.py             # Script de treinamento da SVM
@@ -238,8 +238,8 @@ python evaluate_model.py
 ### 1. Clone o repositório
 
 ```bash
-git clone https://github.com/seu-usuario/HOTDOG-DETECTOR.git
-cd HOTDOG-DETECTOR
+git clone https://github.com/ReizeXD/Hotdog-Detector.git
+cd Hotdog-Detector
 ```
 
 ---

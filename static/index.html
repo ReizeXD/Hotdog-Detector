@@ -3,119 +3,377 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SeeFood - O Shazam da Comida</title>
+    <title>SeeFood — Not Hotdog</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root {
+            --bg:        #0f0f13;
+            --surface:   #18181f;
+            --border:    #2a2a35;
+            --accent:    #6366f1;
+            --accent-h:  #818cf8;
+            --text:      #e4e4f0;
+            --text-dim:  #6b6b80;
+            --green:     #22c55e;
+            --red:       #ef4444;
+            --radius:    14px;
+        }
+
         body {
-            font-family: Arial, sans-serif;
+            font-family: 'Inter', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            height: 100vh;
-            margin: 0;
-            background-color: #f4f4f4;
-            transition: background-color 0.3s;
+            padding: 24px;
         }
-        .container {
-            background: white;
-            padding: 30px;
-            border-radius: 10px;
-            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+
+        /* ── Card principal ── */
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 40px 36px;
+            width: 100%;
+            max-width: 420px;
+            display: flex;
+            flex-direction: column;
+            gap: 28px;
+            box-shadow: 0 24px 64px rgba(0,0,0,0.5);
+        }
+
+        /* ── Cabeçalho ── */
+        .header { text-align: center; }
+
+        .header .badge {
+            display: inline-block;
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--accent-h);
+            background: rgba(99,102,241,0.12);
+            border: 1px solid rgba(99,102,241,0.25);
+            border-radius: 999px;
+            padding: 4px 12px;
+            margin-bottom: 16px;
+        }
+
+        .header h1 {
+            font-size: 26px;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+        }
+
+        .header p {
+            font-size: 13.5px;
+            color: var(--text-dim);
+            margin-top: 6px;
+            line-height: 1.55;
+        }
+
+        /* ── Drop zone ── */
+        .section-label {
+            font-size: 11px;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--text-dim);
+            margin-bottom: 10px;
+        }
+
+        .drop-zone {
+            border: 1.5px dashed var(--border);
+            border-radius: var(--radius);
+            padding: 36px 20px;
             text-align: center;
-        }
-        #preview {
-            max-width: 300px;
-            max-height: 300px;
-            margin-top: 20px;
-            border-radius: 8px;
-            display: none;
-        }
-        .btn {
-            background: #007bff;
-            color: white;
-            border: none;
-            padding: 10px 20px;
             cursor: pointer;
-            border-radius: 5px;
-            font-size: 16px;
-            margin-top: 15px;
+            transition: border-color 0.2s, background 0.2s, transform 0.15s;
+            background: transparent;
+            position: relative;
         }
-        .btn:hover { background: #0056b3; }
-        #resultado {
-            font-size: 24px;
-            font-weight: bold;
-            margin-top: 20px;
-            color: white;
-            padding: 15px;
-            border-radius: 8px;
+
+        .drop-zone:hover,
+        .drop-zone.drag-over {
+            border-color: var(--accent);
+            background: rgba(99,102,241,0.06);
+            transform: scale(1.01);
+        }
+
+        .drop-zone-icon {
+            font-size: 36px;
+            margin-bottom: 10px;
+            opacity: 0.65;
+            transition: opacity 0.2s, transform 0.2s;
+        }
+
+        .drop-zone:hover .drop-zone-icon {
+            opacity: 1;
+            transform: scale(1.12);
+        }
+
+        .drop-zone p {
+            font-size: 13px;
+            color: var(--text-dim);
+            line-height: 1.55;
+        }
+
+        .drop-zone p strong {
+            color: var(--accent-h);
+            font-weight: 500;
+        }
+
+        #imageInput { display: none; }
+
+        /* ── Preview ── */
+        #preview-wrapper {
             display: none;
+            border-radius: var(--radius);
+            overflow: hidden;
+            border: 1px solid var(--border);
+            position: relative;
         }
+
+        #preview {
+            width: 100%;
+            max-height: 240px;
+            object-fit: cover;
+            display: block;
+        }
+
+        .preview-filename {
+            position: absolute;
+            bottom: 0; left: 0; right: 0;
+            background: rgba(0,0,0,0.55);
+            backdrop-filter: blur(6px);
+            font-size: 12px;
+            color: #c0c0d0;
+            padding: 7px 12px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* ── Botão ── */
+        .btn {
+            width: 100%;
+            background: var(--accent);
+            color: #fff;
+            border: none;
+            padding: 13px;
+            border-radius: var(--radius);
+            font-family: 'Inter', sans-serif;
+            font-size: 14.5px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.15s, opacity 0.2s;
+            letter-spacing: 0.01em;
+        }
+
+        .btn:hover   { background: var(--accent-h); transform: translateY(-1px); }
+        .btn:active  { transform: translateY(0); }
+        .btn:disabled { opacity: 0.45; cursor: default; transform: none; }
+
+        /* ── Resultado ── */
+        #resultado {
+            display: none;
+            border-radius: var(--radius);
+            padding: 20px;
+            text-align: center;
+            font-size: 22px;
+            font-weight: 700;
+            letter-spacing: -0.01em;
+            animation: pop 0.3s cubic-bezier(0.34,1.56,0.64,1);
+        }
+
+        #resultado.hotdog {
+            background: rgba(34,197,94,0.12);
+            border: 1px solid rgba(34,197,94,0.35);
+            color: var(--green);
+        }
+
+        #resultado.not-hotdog {
+            background: rgba(239,68,68,0.12);
+            border: 1px solid rgba(239,68,68,0.35);
+            color: var(--red);
+        }
+
+        #resultado .result-sub {
+            font-size: 12px;
+            font-weight: 400;
+            opacity: 0.7;
+            margin-top: 4px;
+        }
+
+        /* ── Flash de fundo ── */
+        body.flash-green {
+            animation: flashGreen 1.4s ease forwards;
+        }
+        body.flash-red {
+            animation: flashRed 1.4s ease forwards;
+        }
+
+        @keyframes flashGreen {
+            0%   { background: var(--bg); }
+            25%  { background: #14532d; }
+            60%  { background: #166534; }
+            100% { background: var(--bg); }
+        }
+
+        @keyframes flashRed {
+            0%   { background: var(--bg); }
+            25%  { background: #7f1d1d; }
+            60%  { background: #991b1b; }
+            100% { background: var(--bg); }
+        }
+
+        @keyframes pop {
+            from { transform: scale(0.92); opacity: 0; }
+            to   { transform: scale(1);    opacity: 1; }
+        }
+
+        /* ── Loading ── */
+        .spinner {
+            display: none;
+            width: 18px; height: 18px;
+            border: 2.5px solid rgba(255,255,255,0.3);
+            border-top-color: #fff;
+            border-radius: 50%;
+            animation: spin 0.7s linear infinite;
+            margin: 0 auto;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
     </style>
 </head>
 <body>
 
-    <div class="container" id="main-box">
-        <h1>Not Hotdog 🌭</h1>
-        <p>Selecione uma imagem para o classificador SVM analisar.</p>
-        
-        <input type="file" id="imageInput" accept="image/*">
-        <br>
-        <img id="preview" alt="Preview da Imagem">
-        <br>
-        <button class="btn" onclick="analisarImagem()">Analisar Imagem</button>
+    <div class="card">
+
+        <div class="header">
+            <h1>Hotdog Detector 🌭</h1>
+            <p>Envie uma imagem e o classificador SVM vai te dizer se é um hotdog ou não.</p>
+        </div>
+
+        <div>
+            <div class="section-label">Imagem para análise</div>
+            <div class="drop-zone" id="dropZone">
+                <div class="drop-zone-icon">🖼️</div>
+                <p>Arraste uma <strong>imagem</strong> aqui<br>ou clique para selecionar</p>
+            </div>
+            <input type="file" id="imageInput" accept="image/*">
+        </div>
+
+        <div id="preview-wrapper">
+            <img id="preview" alt="Preview da imagem selecionada">
+            <div class="preview-filename" id="previewFilename"></div>
+        </div>
+
+        <button class="btn" id="analyzeBtn" onclick="analisarImagem()" disabled>
+            <span id="btnText">Selecione uma imagem</span>
+            <div class="spinner" id="spinner"></div>
+        </button>
+
+        <div id="resultado"></div>
+
     </div>
 
-    <div id="resultado"></div>
-
     <script>
-        // Mostra o preview da imagem selecionada
-        document.getElementById('imageInput').addEventListener('change', function(e) {
-            const file = e.target.files[0];
-            if (file) {
-                const reader = new FileReader();
-                reader.onload = function(e) {
-                    const img = document.getElementById('preview');
-                    img.src = e.target.result;
-                    img.style.display = 'block';
-                }
-                reader.readAsDataURL(file);
-            }
+        const dropZone   = document.getElementById('dropZone');
+        const imageInput = document.getElementById('imageInput');
+        const preview    = document.getElementById('preview');
+        const previewWrapper = document.getElementById('preview-wrapper');
+        const previewFilename = document.getElementById('previewFilename');
+        const analyzeBtn = document.getElementById('analyzeBtn');
+        const btnText    = document.getElementById('btnText');
+        const spinner    = document.getElementById('spinner');
+        const resultado  = document.getElementById('resultado');
+
+        // Clique na drop zone abre o seletor
+        dropZone.addEventListener('click', () => imageInput.click());
+
+        // Drag & drop
+        dropZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            dropZone.classList.add('drag-over');
+        });
+        dropZone.addEventListener('dragleave', () => dropZone.classList.remove('drag-over'));
+        dropZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropZone.classList.remove('drag-over');
+            const file = e.dataTransfer.files[0];
+            if (file && file.type.startsWith('image/')) carregarImagem(file);
         });
 
-        // Envia a imagem para o FastAPI
+        // Seleção via input
+        imageInput.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (file) carregarImagem(file);
+        });
+
+        function carregarImagem(file) {
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                preview.src = e.target.result;
+                previewWrapper.style.display = 'block';
+                previewFilename.textContent = file.name;
+                analyzeBtn.disabled = false;
+                btnText.textContent = 'Analisar Imagem';
+                resultado.style.display = 'none';
+                resultado.className = '';
+            };
+            reader.readAsDataURL(file);
+
+            // Injeta o arquivo no input real para o FormData funcionar
+            const dataTransfer = new DataTransfer();
+            dataTransfer.items.add(file);
+            imageInput.files = dataTransfer.files;
+        }
+
         async function analisarImagem() {
-            const input = document.getElementById('imageInput');
-            if (input.files.length === 0) {
-                alert('Selecione uma imagem primeiro!');
-                return;
-            }
+            if (imageInput.files.length === 0) return;
+
+            // Loading state
+            analyzeBtn.disabled = true;
+            btnText.style.display = 'none';
+            spinner.style.display = 'block';
+            resultado.style.display = 'none';
 
             const formData = new FormData();
-            formData.append('file', input.files[0]);
+            formData.append('file', imageInput.files[0]);
 
             try {
-                // Chama a rota /analisar do seu FastAPI
-                const response = await fetch('/analisar', {
-                    method: 'POST',
-                    body: formData
-                });
-                
+                const response = await fetch('/analisar', { method: 'POST', body: formData });
                 const data = await response.json();
-                const divResultado = document.getElementById('resultado');
-                
-                divResultado.style.display = 'block';
 
-                // Lógica de alteração visual (Estilo Silicon Valley)
+                resultado.style.display = 'block';
+
+                // Remove classes anteriores para reiniciar a animação
+                document.body.classList.remove('flash-green', 'flash-red');
+                void document.body.offsetWidth; // força reflow
+
                 if (data.is_hotdog) {
-                    document.body.style.backgroundColor = '#28a745'; // Verde
-                    divResultado.innerText = '✅ HOTDOG!';
+                    resultado.className = 'hotdog';
+                    resultado.innerHTML = '✅ HOTDOG!<div class="result-sub">O classificador detectou um hotdog</div>';
+                    document.body.classList.add('flash-green');
                 } else {
-                    document.body.style.backgroundColor = '#dc3545'; // Vermelho
-                    divResultado.innerText = '❌ NOT HOTDOG!';
+                    resultado.className = 'not-hotdog';
+                    resultado.innerHTML = '❌ NOT HOTDOG<div class="result-sub">Isso não é um hotdog</div>';
+                    document.body.classList.add('flash-red');
                 }
             } catch (error) {
-                console.error('Erro ao analisar a imagem:', error);
+                console.error('Erro:', error);
                 alert('Erro na comunicação com o servidor.');
+            } finally {
+                analyzeBtn.disabled = false;
+                btnText.style.display = 'block';
+                spinner.style.display = 'none';
+                btnText.textContent = 'Analisar novamente';
             }
         }
     </script>
